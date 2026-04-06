@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Classes vs IDs in CSS/HTML</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #1a1208;
+        --paper: #f5f0e8;
+        --accent: #c8410a;
+        --muted: #7a6e5f;
+        --rule: #d4c9b0;
+        --code-bg: #ede8de;
+        --highlight: #f0c040;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: 'Lora', Georgia, serif;
+        font-size: 18px;
+        line-height: 1.75;
+        min-height: 100vh;
+      }
+
+      header {
+        border-bottom: 3px double var(--ink);
+        padding: 2.5rem 0 1.5rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      header::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 28px,
+          var(--rule) 28px,
+          var(--rule) 29px
+        );
+        opacity: 0.4;
+        pointer-events: none;
+      }
+
+      .kicker {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent);
+        display: inline-block;
+        border: 1px solid var(--accent);
+        padding: 0.2em 0.8em;
+        margin-bottom: 1rem;
+      }
+
+      h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(2.4rem, 6vw, 4.2rem);
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        position: relative;
+        z-index: 1;
+        max-width: 700px;
+        margin: 0 auto 1rem;
+      }
+
+      h1 em {
+        font-style: italic;
+        color: var(--accent);
+      }
+
+      .byline {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.78rem;
+        color: var(--muted);
+        letter-spacing: 0.08em;
+      }
+
+      .page {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 3rem 2rem 6rem;
+      }
+
+      .intro {
+        font-size: 1.15rem;
+        border-left: 4px solid var(--accent);
+        padding-left: 1.25rem;
+        margin: 2.5rem 0;
+        color: #3a2e20;
+        font-style: italic;
+      }
+
+      h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.6rem;
+        font-weight: 700;
+        margin: 3rem 0 1rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 2px solid var(--ink);
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      h2 .tag {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.75rem;
+        background: var(--ink);
+        color: var(--paper);
+        padding: 0.2em 0.5em;
+        border-radius: 2px;
+        letter-spacing: 0.05em;
+      }
+
+      h3 {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.88rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 2rem 0 0.75rem;
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0.5rem 0 1.5rem;
+      }
+
+      ul li {
+        padding: 0.45rem 0 0.45rem 1.6rem;
+        position: relative;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      ul li::before {
+        content: '→';
+        position: absolute;
+        left: 0;
+        color: var(--accent);
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.9rem;
+      }
+
+      code {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.85em;
+        background: var(--code-bg);
+        padding: 0.1em 0.35em;
+        border-radius: 3px;
+        color: var(--accent);
+      }
+
+      .practice-card {
+        background: white;
+        border: 1px solid var(--rule);
+        border-left: 4px solid var(--accent);
+        padding: 1rem 1.25rem;
+        margin-bottom: 1rem;
+        border-radius: 0 4px 4px 0;
+        opacity: 0;
+        transform: translateY(12px);
+        transition:
+          opacity 0.4s ease,
+          transform 0.4s ease;
+      }
+
+      .practice-card.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .practice-card strong {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.05rem;
+        display: block;
+        margin-bottom: 0.25rem;
+      }
+
+      .practice-card p {
+        font-size: 0.95rem;
+        color: #3a2e20;
+        margin: 0;
+      }
+
+      .spec-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1.5rem 0;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.9rem;
+      }
+
+      .spec-table thead tr {
+        background: var(--ink);
+        color: var(--paper);
+      }
+
+      .spec-table th {
+        padding: 0.6rem 1rem;
+        text-align: left;
+        letter-spacing: 0.1em;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+      }
+
+      .spec-table td {
+        padding: 0.6rem 1rem;
+        border-bottom: 1px solid var(--rule);
+      }
+      .spec-table tbody tr:hover {
+        background: var(--code-bg);
+      }
+
+      .spec-bar {
+        display: inline-block;
+        height: 10px;
+        border-radius: 2px;
+        background: var(--accent);
+        vertical-align: middle;
+        margin-left: 0.5rem;
+      }
+
+      /* ── CLASS GRID ── */
+      .class-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1rem;
+        margin: 1.5rem 0 2rem;
+      }
+
+      .class-category {
+        background: white;
+        border: 1px solid var(--rule);
+        border-top: 3px solid var(--accent);
+        padding: 1rem 1.2rem 1.1rem;
+        border-radius: 0 0 4px 4px;
+        opacity: 0;
+        transform: translateY(10px);
+        transition:
+          opacity 0.4s ease,
+          transform 0.4s ease;
+      }
+
+      .class-category.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .class-category-title {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 0.6rem;
+        font-weight: 500;
+      }
+
+      .class-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+
+      .class-tag {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.78rem;
+        background: var(--code-bg);
+        color: var(--ink);
+        padding: 0.2em 0.55em;
+        border-radius: 3px;
+        border: 1px solid var(--rule);
+        transition:
+          background 0.15s,
+          color 0.15s,
+          border-color 0.15s;
+        cursor: default;
+      }
+
+      .class-tag:hover {
+        background: var(--ink);
+        color: var(--paper);
+        border-color: var(--ink);
+      }
+
+      .class-note {
+        font-size: 0.82rem;
+        color: var(--muted);
+        font-style: italic;
+        margin-top: 0.6rem;
+        font-family: 'Lora', serif;
+      }
+
+      .tldr {
+        background: var(--ink);
+        color: var(--paper);
+        padding: 2rem;
+        margin: 3rem 0 0;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .tldr::before {
+        content: 'TL;DR';
+        position: absolute;
+        top: -0.3rem;
+        right: 1.5rem;
+        font-family: 'Playfair Display', serif;
+        font-size: 5rem;
+        font-weight: 900;
+        color: rgba(255, 255, 255, 0.05);
+        line-height: 1;
+        pointer-events: none;
+      }
+
+      .tldr p {
+        font-size: 1.1rem;
+        line-height: 1.7;
+        position: relative;
+        z-index: 1;
+      }
+      .tldr strong {
+        color: var(--highlight);
+      }
+
+      #progress-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        background: var(--accent);
+        width: 0%;
+        z-index: 999;
+        transition: width 0.1s linear;
+      }
+
+      #back-top {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.75rem;
+        letter-spacing: 0.1em;
+        background: var(--ink);
+        color: var(--paper);
+        border: none;
+        padding: 0.5rem 0.9rem;
+        cursor: pointer;
+        opacity: 0;
+        transform: translateY(10px);
+        transition:
+          opacity 0.3s,
+          transform 0.3s;
+        text-transform: uppercase;
+      }
+
+      #back-top.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      #back-top:hover {
+        background: var(--accent);
+      }
+
+      .divider {
+        text-align: center;
+        margin: 2.5rem 0;
+        color: var(--muted);
+        font-family: 'IBM Plex Mono', monospace;
+        letter-spacing: 0.3em;
+        font-size: 0.8rem;
+      }
+
+      p {
+        margin-bottom: 1rem;
+      }
+
+      @media (max-width: 600px) {
+        .page {
+          padding: 2rem 1.25rem 4rem;
+        }
+        h1 {
+          font-size: 2.2rem;
+        }
+        .class-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="progress-bar"></div>
+
+    <header>
+      <div class="kicker">CSS Fundamentals</div>
+      <h1>Classes <em>vs</em> IDs<br />in CSS/HTML</h1>
+      <p class="byline">A practical guide · April 2026</p>
+    </header>
+
+    <main class="page">
+      <p class="intro">
+        The core rule: IDs are unique — one per page. Classes are reusable — as
+        many as you need. Knowing when to reach for each one saves hours of
+        specificity headaches.
+      </p>
+
+      <h2><span class="tag">#</span> When to use IDs</h2>
+      <ul>
+        <li>
+          Elements that appear <strong>exactly once</strong> on a page (e.g.,
+          <code>#header</code>, <code>#main-nav</code>, <code>#footer</code>)
+        </li>
+        <li>
+          JavaScript hooks where you need <code>document.getElementById()</code>
+        </li>
+        <li>In-page anchor links (<code>&lt;a href="#section-2"&gt;</code>)</li>
+        <li>Form label associations (<code>for="input-id"</code>)</li>
+      </ul>
+
+      <h2><span class="tag">.</span> When to use Classes</h2>
+      <ul>
+        <li>
+          <strong>Any styling</strong> — classes should be your default choice
+          for CSS
+        </li>
+        <li>Reusable components (buttons, cards, alerts)</li>
+        <li>Elements that share the same styles</li>
+        <li>JavaScript hooks that apply to multiple elements</li>
+      </ul>
+
+      <div class="divider">· · ·</div>
+
+      <h2>Best Practices</h2>
+
+      <div class="practice-card">
+        <strong>Prefer classes for styling.</strong>
+        <p>
+          Even if something is unique on the page, a class is safer and more
+          flexible — IDs have very high specificity and can cause cascade
+          headaches.
+        </p>
+      </div>
+      <div class="practice-card">
+        <strong>Reserve IDs for functionality, not appearance.</strong>
+        <p>
+          Use them for anchors, JS targeting, and accessibility (e.g.,
+          <code>aria-labelledby</code>).
+        </p>
+      </div>
+      <div class="practice-card">
+        <strong>Don't use IDs in CSS selectors if you can avoid it.</strong>
+        <p>
+          The specificity jump from <code>0,1,0</code> (class) to
+          <code>1,0,0</code> (ID) makes overrides painful and leads to
+          specificity wars.
+        </p>
+      </div>
+      <div class="practice-card">
+        <strong>Use meaningful, semantic names.</strong>
+        <p>
+          Describe what it <em>is</em>, not what it looks like —
+          <code>.card-highlight</code> not <code>.red-border</code>.
+        </p>
+      </div>
+      <div class="practice-card">
+        <strong>Never style by ID in a design system.</strong>
+        <p>
+          It makes components impossible to reuse and creates brittle,
+          unmaintainable stylesheets.
+        </p>
+      </div>
+
+      <div class="divider">· · ·</div>
+
+      <h2>Specificity Quick Reference</h2>
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>Selector</th>
+            <th>Specificity</th>
+            <th>Weight</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>#id</code></td>
+            <td>1-0-0 (highest)</td>
+            <td><span class="spec-bar" style="width: 120px"></span></td>
+          </tr>
+          <tr>
+            <td><code>.class</code></td>
+            <td>0-1-0</td>
+            <td><span class="spec-bar" style="width: 60px"></span></td>
+          </tr>
+          <tr>
+            <td><code>element</code></td>
+            <td>0-0-1 (lowest)</td>
+            <td><span class="spec-bar" style="width: 20px"></span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        A single ID outweighs any number of classes, which is why mixing
+        ID-based CSS with class-based CSS creates fragile, hard-to-maintain
+        stylesheets.
+      </p>
+
+      <div class="divider">· · ·</div>
+
+      <h2>Common IDs</h2>
+
+      <h3>IDs the browser uses natively</h3>
+      <ul>
+        <li>
+          Anchor targets — <code>href="#section"</code> jumps to
+          <code>id="section"</code>
+        </li>
+        <li>
+          Form labels — <code>&lt;label for="email"&gt;</code> requires
+          <code>id="email"</code> on the input
+        </li>
+        <li>
+          Accessibility — <code>aria-labelledby="title"</code>,
+          <code>aria-describedby="hint"</code>
+        </li>
+      </ul>
+
+      <h3>Conventional IDs you'll see in the wild</h3>
+      <p>These aren't required, just common naming conventions:</p>
+      <ul>
+        <li>
+          <code>#header</code>, <code>#footer</code>, <code>#main</code>,
+          <code>#nav</code>, <code>#sidebar</code>, <code>#content</code>
+        </li>
+      </ul>
+      <p>
+        Most developers today use semantic HTML elements —
+        <code>&lt;header&gt;</code>, <code>&lt;footer&gt;</code>,
+        <code>&lt;main&gt;</code>, <code>&lt;nav&gt;</code> — instead of
+        slapping an ID on a <code>&lt;div&gt;</code>. The element itself carries
+        the meaning.
+      </p>
+
+      <div class="divider">· · ·</div>
+
+      <h2><span class="tag">.</span> Common Classes</h2>
+      <p>
+        These class names appear across codebases, frameworks, and design
+        systems worldwide. Hover any tag to highlight it.
+      </p>
+
+      <div class="class-grid">
+        <div class="class-category">
+          <div class="class-category-title">Layout</div>
+          <div class="class-tags">
+            <span class="class-tag">.container</span>
+            <span class="class-tag">.wrapper</span>
+            <span class="class-tag">.row</span>
+            <span class="class-tag">.col</span>
+            <span class="class-tag">.grid</span>
+            <span class="class-tag">.flex</span>
+          </div>
+        </div>
+
+        <div class="class-category">
+          <div class="class-category-title">Components</div>
+          <div class="class-tags">
+            <span class="class-tag">.card</span>
+            <span class="class-tag">.btn</span>
+            <span class="class-tag">.badge</span>
+            <span class="class-tag">.modal</span>
+            <span class="class-tag">.navbar</span>
+            <span class="class-tag">.sidebar</span>
+            <span class="class-tag">.hero</span>
+          </div>
+        </div>
+
+        <div class="class-category">
+          <div class="class-category-title">State</div>
+          <div class="class-tags">
+            <span class="class-tag">.active</span>
+            <span class="class-tag">.disabled</span>
+            <span class="class-tag">.hidden</span>
+            <span class="class-tag">.visible</span>
+            <span class="class-tag">.open</span>
+            <span class="class-tag">.closed</span>
+            <span class="class-tag">.loading</span>
+          </div>
+        </div>
+
+        <div class="class-category">
+          <div class="class-category-title">Typography</div>
+          <div class="class-tags">
+            <span class="class-tag">.title</span>
+            <span class="class-tag">.subtitle</span>
+            <span class="class-tag">.heading</span>
+            <span class="class-tag">.text-muted</span>
+            <span class="class-tag">.label</span>
+            <span class="class-tag">.caption</span>
+          </div>
+        </div>
+
+        <div class="class-category">
+          <div class="class-category-title">Feedback / Alerts</div>
+          <div class="class-tags">
+            <span class="class-tag">.alert</span>
+            <span class="class-tag">.error</span>
+            <span class="class-tag">.success</span>
+            <span class="class-tag">.warning</span>
+            <span class="class-tag">.info</span>
+          </div>
+        </div>
+
+        <div class="class-category">
+          <div class="class-category-title">Spacing Utilities</div>
+          <div class="class-tags">
+            <span class="class-tag">.mt-1</span>
+            <span class="class-tag">.p-2</span>
+            <span class="class-tag">.mx-auto</span>
+          </div>
+          <div class="class-note">
+            Popularized by Bootstrap &amp; Tailwind — margin/padding shorthands.
+          </div>
+        </div>
+
+        <div class="class-category">
+          <div class="class-category-title">Utility</div>
+          <div class="class-tags">
+            <span class="class-tag">.sr-only</span>
+            <span class="class-tag">.clearfix</span>
+            <span class="class-tag">.truncate</span>
+            <span class="class-tag">.visually-hidden</span>
+          </div>
+          <div class="class-note">
+            <code>.sr-only</code> hides visually but keeps content accessible to
+            screen readers.
+          </div>
+        </div>
+      </div>
+
+      <div class="tldr">
+        <p>
+          <strong>Default to classes</strong> for everything visual. Use IDs
+          only when the browser or JavaScript specifically requires them —
+          anchors, form labels, and accessibility attributes are the clearest
+          cases. When in doubt, a class is almost never wrong.
+        </p>
+      </div>
+    </main>
+
+    <button id="back-top">↑ Top</button>
+
+    <script>
+      const bar = document.getElementById('progress-bar')
+      window.addEventListener('scroll', () => {
+        const scrolled = window.scrollY
+        const total = document.body.scrollHeight - window.innerHeight
+        bar.style.width = (scrolled / total) * 100 + '%'
+      })
+
+      const btn = document.getElementById('back-top')
+      window.addEventListener('scroll', () => {
+        btn.classList.toggle('show', window.scrollY > 400)
+      })
+      btn.addEventListener('click', () =>
+        window.scrollTo({ top: 0, behavior: 'smooth' }),
+      )
+
+      const animated = document.querySelectorAll(
+        '.practice-card, .class-category',
+      )
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry, i) => {
+            if (entry.isIntersecting) {
+              setTimeout(() => entry.target.classList.add('visible'), i * 80)
+              observer.unobserve(entry.target)
+            }
+          })
+        },
+        { threshold: 0.1 },
+      )
+      animated.forEach((el) => observer.observe(el))
+    </script>
+  </body>
+</html>
